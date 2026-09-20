@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Send } from "lucide-react";
-import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from "@/lib/supabase";
+import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -40,60 +40,31 @@ export function BhoomiChat({ className }: { className?: string }) {
     setIsTyping(true);
 
     try {
-      console.log("[bhoomi-chat] invoking edge function with", history);
-      const { data, error } = await supabase.functions.invoke("Bhoomi---Chat", {
-        body: { messages: history },
+      const priorHistory = messages.map((m) => ({
+        role: (m.role === "assistant" ? "model" : "user") as "user" | "model",
+        text: m.content,
+      }));
+      const { data, error } = await supabase.functions.invoke("bhoomi-chat", {
+        body: { message: text, history: priorHistory },
       });
-      console.log("[bhoomi-chat] response", { data, error });
       if (error) throw error;
-      const reply: ChatMessage = {
-        role: "assistant",
-        content:
-          (data?.content as string) ??
-          (data?.message?.content as string) ??
-          "Sorry, I could not understand that. Could you please repeat?",
-      };
-      setMessages((m) => [...m, reply]);
-    } catch (err) {
-      console.error("[bhoomi-chat] invoke failed", err);
-
-      // Probe the endpoint directly so we can surface the real HTTP status/body.
-      let detail = err instanceof Error ? err.message : String(err);
-      try {
-        const res = await fetch(`${SUPABASE_URL}/functions/v1/Bhoomi---Chat`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-          },
-          body: JSON.stringify({ messages: history }),
-        });
-        const text = await res.text();
-        console.log("[bhoomi-chat] direct fetch", res.status, text);
-        detail = `HTTP ${res.status} — ${text.slice(0, 300)}`;
-        if (res.ok) {
-          try {
-            const parsed = JSON.parse(text);
-            const content = parsed?.content ?? parsed?.message?.content;
-            if (content) {
-              setMessages((m) => [...m, { role: "assistant", content }]);
-              return;
-            }
-          } catch {
-            /* fall through to error message */
-          }
-        }
-      } catch (probeErr) {
-        console.error("[bhoomi-chat] direct fetch failed", probeErr);
-        detail = `${detail} | direct fetch: ${
-          probeErr instanceof Error ? probeErr.message : String(probeErr)
-        }`;
-      }
-
       setMessages((m) => [
         ...m,
-        { role: "assistant", content: `Kshama kijiye 🙏 — request failed.\n\n${detail}` },
+        {
+          role: "assistant",
+          content:
+            (data?.reply as string) ??
+            "Sorry, I could not understand that. Could you please repeat?",
+        },
+      ]);
+    } catch (err) {
+      console.error("[bhoomi-chat] invoke failed", err);
+      setMessages((m) => [
+        ...m,
+        {
+          role: "assistant",
+          content: "Kshama kijiye 🙏 — I'm having trouble connecting right now. Please try again.",
+        },
       ]);
     } finally {
       setIsTyping(false);
