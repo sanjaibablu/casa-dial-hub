@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/sonner";
 
 const titles: Record<string, string> = {
   "/properties": "Properties",
+  "/leads": "Leads",
   "/executives": "Executives",
   "/dialect": "Dialect Dictionary",
   "/knowledge": "Knowledge Base",
