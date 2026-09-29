@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Building2, Users, BookOpen, FileText, MessageCircle } from "lucide-react";
+import { Building2, Users, BookOpen, FileText, MessageCircle, UserPlus } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -14,6 +14,7 @@ import {
 
 const items = [
   { title: "Properties", url: "/properties", icon: Building2 },
+  { title: "Leads", url: "/leads", icon: UserPlus },
   { title: "Executives", url: "/executives", icon: Users },
   { title: "Dialect Dictionary", url: "/dialect", icon: BookOpen },
   { title: "Knowledge Base", url: "/knowledge", icon: FileText },
