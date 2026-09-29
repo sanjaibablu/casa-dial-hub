@@ -13,6 +13,7 @@ import { Route as ChatRouteImport } from './routes/chat'
 import { Route as DashboardRouteImport } from './routes/_dashboard'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DashboardPropertiesRouteImport } from './routes/_dashboard.properties'
+import { Route as DashboardLeadsRouteImport } from './routes/_dashboard.leads'
 import { Route as DashboardKnowledgeRouteImport } from './routes/_dashboard.knowledge'
 import { Route as DashboardExecutivesRouteImport } from './routes/_dashboard.executives'
 import { Route as DashboardDialectRouteImport } from './routes/_dashboard.dialect'
@@ -34,6 +35,11 @@ const IndexRoute = IndexRouteImport.update({
 const DashboardPropertiesRoute = DashboardPropertiesRouteImport.update({
   id: '/properties',
   path: '/properties',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardLeadsRoute = DashboardLeadsRouteImport.update({
+  id: '/leads',
+  path: '/leads',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardKnowledgeRoute = DashboardKnowledgeRouteImport.update({
@@ -58,6 +64,7 @@ export interface FileRoutesByFullPath {
   '/dialect': typeof DashboardDialectRoute
   '/executives': typeof DashboardExecutivesRoute
   '/knowledge': typeof DashboardKnowledgeRoute
+  '/leads': typeof DashboardLeadsRoute
   '/properties': typeof DashboardPropertiesRoute
 }
 export interface FileRoutesByTo {
@@ -66,6 +73,7 @@ export interface FileRoutesByTo {
   '/dialect': typeof DashboardDialectRoute
   '/executives': typeof DashboardExecutivesRoute
   '/knowledge': typeof DashboardKnowledgeRoute
+  '/leads': typeof DashboardLeadsRoute
   '/properties': typeof DashboardPropertiesRoute
 }
 export interface FileRoutesById {
@@ -76,6 +84,7 @@ export interface FileRoutesById {
   '/_dashboard/dialect': typeof DashboardDialectRoute
   '/_dashboard/executives': typeof DashboardExecutivesRoute
   '/_dashboard/knowledge': typeof DashboardKnowledgeRoute
+  '/_dashboard/leads': typeof DashboardLeadsRoute
   '/_dashboard/properties': typeof DashboardPropertiesRoute
 }
 export interface FileRouteTypes {
@@ -86,9 +95,17 @@ export interface FileRouteTypes {
     | '/dialect'
     | '/executives'
     | '/knowledge'
+    | '/leads'
     | '/properties'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/chat' | '/dialect' | '/executives' | '/knowledge' | '/properties'
+  to:
+    | '/'
+    | '/chat'
+    | '/dialect'
+    | '/executives'
+    | '/knowledge'
+    | '/leads'
+    | '/properties'
   id:
     | '__root__'
     | '/'
@@ -97,6 +114,7 @@ export interface FileRouteTypes {
     | '/_dashboard/dialect'
     | '/_dashboard/executives'
     | '/_dashboard/knowledge'
+    | '/_dashboard/leads'
     | '/_dashboard/properties'
   fileRoutesById: FileRoutesById
 }
@@ -136,6 +154,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardPropertiesRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/_dashboard/leads': {
+      id: '/_dashboard/leads'
+      path: '/leads'
+      fullPath: '/leads'
+      preLoaderRoute: typeof DashboardLeadsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/_dashboard/knowledge': {
       id: '/_dashboard/knowledge'
       path: '/knowledge'
@@ -164,6 +189,7 @@ interface DashboardRouteChildren {
   DashboardDialectRoute: typeof DashboardDialectRoute
   DashboardExecutivesRoute: typeof DashboardExecutivesRoute
   DashboardKnowledgeRoute: typeof DashboardKnowledgeRoute
+  DashboardLeadsRoute: typeof DashboardLeadsRoute
   DashboardPropertiesRoute: typeof DashboardPropertiesRoute
 }
 
@@ -171,6 +197,7 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardDialectRoute: DashboardDialectRoute,
   DashboardExecutivesRoute: DashboardExecutivesRoute,
   DashboardKnowledgeRoute: DashboardKnowledgeRoute,
+  DashboardLeadsRoute: DashboardLeadsRoute,
   DashboardPropertiesRoute: DashboardPropertiesRoute,
 }
 
