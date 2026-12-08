@@ -9,42 +9,32 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as ChatRouteImport } from './routes/chat'
-import { Route as DashboardRouteImport } from './routes/_dashboard'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as DashboardPropertiesRouteImport } from './routes/_dashboard.properties'
-import { Route as DashboardLeadsRouteImport } from './routes/_dashboard.leads'
-import { Route as DashboardKnowledgeRouteImport } from './routes/_dashboard.knowledge'
-import { Route as DashboardExecutivesRouteImport } from './routes/_dashboard.executives'
+import { Route as DashboardRouteImport } from './routes/_dashboard'
+import { Route as ChatRouteImport } from './routes/chat'
 import { Route as DashboardDialectRouteImport } from './routes/_dashboard.dialect'
+import { Route as DashboardExecutivesRouteImport } from './routes/_dashboard.executives'
+import { Route as DashboardKnowledgeRouteImport } from './routes/_dashboard.knowledge'
+import { Route as DashboardLeadsRouteImport } from './routes/_dashboard.leads'
+import { Route as DashboardPropertiesRouteImport } from './routes/_dashboard.properties'
 
-const ChatRoute = ChatRouteImport.update({
-  id: '/chat',
-  path: '/chat',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
   id: '/_dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const ChatRoute = ChatRouteImport.update({
+  id: '/chat',
+  path: '/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DashboardPropertiesRoute = DashboardPropertiesRouteImport.update({
-  id: '/properties',
-  path: '/properties',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardLeadsRoute = DashboardLeadsRouteImport.update({
-  id: '/leads',
-  path: '/leads',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardKnowledgeRoute = DashboardKnowledgeRouteImport.update({
-  id: '/knowledge',
-  path: '/knowledge',
+const DashboardDialectRoute = DashboardDialectRouteImport.update({
+  id: '/dialect',
+  path: '/dialect',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardExecutivesRoute = DashboardExecutivesRouteImport.update({
@@ -52,9 +42,19 @@ const DashboardExecutivesRoute = DashboardExecutivesRouteImport.update({
   path: '/executives',
   getParentRoute: () => DashboardRoute,
 } as any)
-const DashboardDialectRoute = DashboardDialectRouteImport.update({
-  id: '/dialect',
-  path: '/dialect',
+const DashboardKnowledgeRoute = DashboardKnowledgeRouteImport.update({
+  id: '/knowledge',
+  path: '/knowledge',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardLeadsRoute = DashboardLeadsRouteImport.update({
+  id: '/leads',
+  path: '/leads',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardPropertiesRoute = DashboardPropertiesRouteImport.update({
+  id: '/properties',
+  path: '/properties',
   getParentRoute: () => DashboardRoute,
 } as any)
 
@@ -126,11 +126,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/chat': {
-      id: '/chat'
-      path: '/chat'
-      fullPath: '/chat'
-      preLoaderRoute: typeof ChatRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_dashboard': {
@@ -140,32 +140,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/chat': {
+      id: '/chat'
+      path: '/chat'
+      fullPath: '/chat'
+      preLoaderRoute: typeof ChatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_dashboard/properties': {
-      id: '/_dashboard/properties'
-      path: '/properties'
-      fullPath: '/properties'
-      preLoaderRoute: typeof DashboardPropertiesRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/_dashboard/leads': {
-      id: '/_dashboard/leads'
-      path: '/leads'
-      fullPath: '/leads'
-      preLoaderRoute: typeof DashboardLeadsRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/_dashboard/knowledge': {
-      id: '/_dashboard/knowledge'
-      path: '/knowledge'
-      fullPath: '/knowledge'
-      preLoaderRoute: typeof DashboardKnowledgeRouteImport
+    '/_dashboard/dialect': {
+      id: '/_dashboard/dialect'
+      path: '/dialect'
+      fullPath: '/dialect'
+      preLoaderRoute: typeof DashboardDialectRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/_dashboard/executives': {
@@ -175,11 +161,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardExecutivesRouteImport
       parentRoute: typeof DashboardRoute
     }
-    '/_dashboard/dialect': {
-      id: '/_dashboard/dialect'
-      path: '/dialect'
-      fullPath: '/dialect'
-      preLoaderRoute: typeof DashboardDialectRouteImport
+    '/_dashboard/knowledge': {
+      id: '/_dashboard/knowledge'
+      path: '/knowledge'
+      fullPath: '/knowledge'
+      preLoaderRoute: typeof DashboardKnowledgeRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/_dashboard/leads': {
+      id: '/_dashboard/leads'
+      path: '/leads'
+      fullPath: '/leads'
+      preLoaderRoute: typeof DashboardLeadsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/_dashboard/properties': {
+      id: '/_dashboard/properties'
+      path: '/properties'
+      fullPath: '/properties'
+      preLoaderRoute: typeof DashboardPropertiesRouteImport
       parentRoute: typeof DashboardRoute
     }
   }

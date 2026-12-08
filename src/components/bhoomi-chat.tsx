@@ -18,8 +18,11 @@ export function BhoomiChat({ className }: { className?: string }) {
   const [messages, setMessages] = useState<ChatMessage[]>([WELCOME]);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  const [hasEnded, setHasEnded] = useState(false);
+  const [isFirstMessage, setIsFirstMessage] = useState(true);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const conversationIdRef = useRef(0);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -29,18 +32,36 @@ export function BhoomiChat({ className }: { className?: string }) {
     inputRef.current?.focus();
   }, []);
 
+  function startNewChat() {
+    conversationIdRef.current += 1;
+    setMessages([WELCOME]);
+    setInput("");
+    setIsTyping(false);
+    setHasEnded(false);
+    setIsFirstMessage(true);
+    inputRef.current?.focus();
+  }
+
   async function handleSend(e: React.FormEvent) {
     e.preventDefault();
     const text = input.trim();
     if (!text || isTyping) return;
 
-    const history = [...messages, { role: "user", content: text } as ChatMessage];
+    const startsFreshChat = hasEnded;
+    if (startsFreshChat) {
+      conversationIdRef.current += 1;
+    }
+    const requestConversationId = conversationIdRef.current;
+    const userMessage: ChatMessage = { role: "user", content: text };
+    const history = startsFreshChat ? [WELCOME, userMessage] : [...messages, userMessage];
     setMessages(history);
     setInput("");
     setIsTyping(true);
+    setHasEnded(false);
+    setIsFirstMessage(false);
 
     try {
-      const priorHistory = messages.map((m) => ({
+      const priorHistory = (startsFreshChat || isFirstMessage ? [] : messages).map((m) => ({
         role: (m.role === "assistant" ? "model" : "user") as "user" | "model",
         text: m.content,
       }));
@@ -48,27 +69,34 @@ export function BhoomiChat({ className }: { className?: string }) {
         body: { message: text, history: priorHistory },
       });
       if (error) throw error;
-      setMessages((m) => [
-        ...m,
-        {
-          role: "assistant",
-          content:
-            (data?.reply as string) ??
-            "Sorry, I could not understand that. Could you please repeat?",
-        },
-      ]);
+      if (requestConversationId === conversationIdRef.current) {
+        setMessages((m) => [
+          ...m,
+          {
+            role: "assistant",
+            content:
+              (data?.reply as string) ??
+              "Sorry, I could not understand that. Could you please repeat?",
+          },
+        ]);
+        setHasEnded(data?.ended === true);
+      }
     } catch (err) {
       console.error("[bhoomi-chat] invoke failed", err);
-      setMessages((m) => [
-        ...m,
-        {
-          role: "assistant",
-          content: "Kshama kijiye 🙏 — I'm having trouble connecting right now. Please try again.",
-        },
-      ]);
+      if (requestConversationId === conversationIdRef.current) {
+        setMessages((m) => [
+          ...m,
+          {
+            role: "assistant",
+            content: "Kshama kijiye 🙏 — I'm having trouble connecting right now. Please try again.",
+          },
+        ]);
+      }
     } finally {
-      setIsTyping(false);
-      inputRef.current?.focus();
+      if (requestConversationId === conversationIdRef.current) {
+        setIsTyping(false);
+        inputRef.current?.focus();
+      }
     }
   }
 
@@ -94,6 +122,15 @@ export function BhoomiChat({ className }: { className?: string }) {
             Online
           </p>
         </div>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="ml-auto shrink-0 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
+          onClick={startNewChat}
+        >
+          New chat
+        </Button>
       </header>
 
       {/* Messages */}
@@ -118,6 +155,15 @@ export function BhoomiChat({ className }: { className?: string }) {
             </div>
           </div>
         ))}
+
+        {hasEnded && (
+          <div className="flex flex-col items-center gap-1 pt-1 text-center">
+            <p className="text-xs text-muted-foreground">This chat has ended.</p>
+            <Button type="button" variant="link" size="sm" className="h-auto px-2 py-0" onClick={startNewChat}>
+              Start new chat
+            </Button>
+          </div>
+        )}
 
         {isTyping && (
           <div className="flex items-end gap-2">
